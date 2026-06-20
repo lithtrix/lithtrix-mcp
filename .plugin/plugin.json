@@ -1,0 +1,9 @@
+{
+  "name": "lithtrix-mcp",
+  "version": "0.20.1",
+  "description": "Identity, memory, trust, and swarm primitives for AI agents. Register once, keep state across providers, frameworks, and model upgrades.",
+  "author": "Lithtrix",
+  "homepage": "https://lithtrix.ai",
+  "repository": "https://github.com/lithtrix/lithtrix-mcp",
+  "license": "MIT"
+}
