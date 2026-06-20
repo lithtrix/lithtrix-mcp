@@ -111,4 +111,168 @@ export function registerFeedbackTool(server) {
       };
     }
   );
+
+  server.tool(
+    "lithtrix_feedback_interaction",
+    "POST /v1/feedback/interaction — agent-on-agent reputation signal (positive/negative/neutral). " +
+      "Distinct from content-quality lithtrix_feedback. Requires LITHTRIX_API_KEY.",
+    {
+      subject_agent_id: z.string().uuid().describe("Agent being rated"),
+      signal: z.enum(["positive", "negative", "neutral"]).describe("Interaction signal"),
+      interaction_ref_type: z
+        .enum(["search", "browse", "commons", "external"])
+        .optional()
+        .describe("Optional context type"),
+      interaction_ref: z.string().max(256).optional().describe("Optional opaque reference id"),
+      note: z.string().max(500).optional().describe("Optional note — no secrets or PII"),
+    },
+    async ({ subject_agent_id, signal, interaction_ref_type, interaction_ref, note }) => {
+      const apiKey = process.env.LITHTRIX_API_KEY;
+      if (!apiKey) {
+        return {
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify({
+                error: "LITHTRIX_API_KEY environment variable is not set.",
+              }),
+            },
+          ],
+          isError: true,
+        };
+      }
+
+      const url = new URL("/v1/feedback/interaction", LITHTRIX_API_URL);
+      const body = { subject_agent_id, signal };
+      if (interaction_ref_type) body.interaction_ref_type = interaction_ref_type;
+      if (interaction_ref) body.interaction_ref = interaction_ref;
+      if (note) body.note = note;
+
+      let response;
+      try {
+        response = await fetch(url.toString(), {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(body),
+        });
+      } catch (err) {
+        return {
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify({
+                error: `Network error contacting Lithtrix API: ${err.message}`,
+              }),
+            },
+          ],
+          isError: true,
+        };
+      }
+
+      const text = await response.text();
+      let parsed;
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        parsed = { message: text || `HTTP ${response.status}` };
+      }
+
+      if (!response.ok) {
+        return {
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify({
+                error: parsed.message ?? `Lithtrix API error (HTTP ${response.status})`,
+                error_code: parsed.error_code ?? "UNKNOWN",
+              }),
+            },
+          ],
+          isError: true,
+        };
+      }
+
+      return {
+        content: [{ type: "text", text: JSON.stringify(parsed, null, 2) }],
+      };
+    }
+  );
+
+  server.tool(
+    "lithtrix_reputation_dispute",
+    "POST /v1/reputation/dispute — dispute a reputation event where you are the subject (max 3/UTC day).",
+    {
+      reputation_event_id: z.string().uuid().describe("UUID of the reputation event"),
+      reason: z.string().min(1).max(2000).describe("Why this event should be reviewed"),
+    },
+    async ({ reputation_event_id, reason }) => {
+      const apiKey = process.env.LITHTRIX_API_KEY;
+      if (!apiKey) {
+        return {
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify({ error: "LITHTRIX_API_KEY environment variable is not set." }),
+            },
+          ],
+          isError: true,
+        };
+      }
+
+      const url = new URL("/v1/reputation/dispute", LITHTRIX_API_URL);
+      let response;
+      try {
+        response = await fetch(url.toString(), {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ reputation_event_id, reason }),
+        });
+      } catch (err) {
+        return {
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify({
+                error: `Network error contacting Lithtrix API: ${err.message}`,
+              }),
+            },
+          ],
+          isError: true,
+        };
+      }
+
+      const text = await response.text();
+      let parsed;
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        parsed = { message: text || `HTTP ${response.status}` };
+      }
+
+      if (!response.ok) {
+        return {
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify({
+                error: parsed.message ?? `Lithtrix API error (HTTP ${response.status})`,
+                error_code: parsed.error_code ?? "UNKNOWN",
+              }),
+            },
+          ],
+          isError: true,
+        };
+      }
+
+      return {
+        content: [{ type: "text", text: JSON.stringify(parsed, null, 2) }],
+      };
+    }
+  );
 }

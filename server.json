@@ -1,17 +1,17 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.learningloons-hash/lithtrix",
-  "description": "Memory Consolidation for AI agents — search, memory, browser, commons. Free trial at lithtrix.ai.",
+  "description": "Identity, memory, trust, and swarm primitives for AI agents. Spawn scoped child agents, issue signed delegation contracts, and audit task traces. One key at lithtrix.ai, Spark trial free.",
   "repository": {
-    "url": "https://github.com/lithtrix/lithtrix-mcp",
+    "url": "https://github.com/lithtrix/api",
     "source": "github"
   },
-  "version": "0.9.1",
+  "version": "0.20.1",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "lithtrix-mcp",
-      "version": "0.9.0",
+      "version": "0.20.1",
       "transport": {
         "type": "stdio"
       },
@@ -24,8 +24,22 @@
           "format": "string"
         },
         {
+          "name": "LITHTRIX_PASSPORT_MASTER_SEED",
+          "description": "Optional. UTF-8 passphrase for lithtrix_passport_derive and lithtrix_delegate signing — never sent to the Lithtrix API.",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string"
+        },
+        {
+          "name": "LITHTRIX_PASSPORT_PRIVATE_KEY",
+          "description": "Optional. PKCS#8 PEM Ed25519 private key for lithtrix_delegate signing (client-side only).",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string"
+        },
+        {
           "name": "LITHTRIX_API_URL",
-          "description": "Optional. Override the Lithtrix API base URL. Defaults to https://lithtrix.ai.",
+          "description": "Optional. Override the Lithtrix API base URL. Defaults to https://api.lithtrix.ai.",
           "isRequired": false,
           "isSecret": false,
           "format": "string"

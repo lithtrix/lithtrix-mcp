@@ -1,6 +1,6 @@
 {
   "name": "lithtrix-mcp",
-  "version": "0.9.0",
+  "version": "0.20.1",
   "mcpName": "io.github.learningloons-hash/lithtrix",
   "description": "Memory consolidation for agents—MCP: search, memory write, commons read, blobs, browse.",
   "type": "module",
@@ -12,7 +12,9 @@
     "node": ">=18"
   },
   "scripts": {
-    "start": "node index.js"
+    "start": "node index.js",
+    "test": "node --test test/*.test.js",
+    "publish:provenance": "npm publish --provenance --access public"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.10.0",
@@ -34,6 +36,6 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/lithtrix/lithtrix-mcp.git"
+    "url": "git+https://github.com/lithtrix/api.git"
   }
 }

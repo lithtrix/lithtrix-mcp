@@ -21,6 +21,11 @@
  *   - lithtrix_feedback — POST /v1/feedback (structured signal on prior results)
  *   - lithtrix_browse — POST /v1/browse (server-side public web; static or dynamic)
  *   - lithtrix_commons_read — GET /v1/commons/entries (shared memory; Bearer; no debit)
+ *   - lithtrix_keys_* — scoped API keys (lifecycle requires root `ltx_*`)
+ *   - lithtrix_passport_get / lithtrix_passport_auth_* — public DID read + signed challenge sessions
+ *   - lithtrix_passport_set_capabilities — POST self_reported labels (root ltx_* or ltx_session_*)
+ *   - lithtrix_passport_ephemeral — POST /v1/auth/passport/ephemeral (session-tier passport)
+ *   - lithtrix_spawn / lithtrix_delegate / lithtrix_trace_* — Arc 32 swarm primitives (iter 125)
  *
  * CREDENTIAL NOTE: The API key is read from the LITHTRIX_API_KEY environment variable.
  * Never hardcode it. Pass it via your platform's credential store or environment configuration.
@@ -37,9 +42,13 @@ import { registerFeedbackTool } from "./tools/feedback.js";
 import { registerBrowseTool } from "./tools/browse.js";
 import { registerCommonsTool } from "./tools/commons.js";
 
+import { registerKeysTools } from "./tools/keys.js";
+import { registerPassportTools } from "./tools/passport.js";
+import { registerSwarmTools } from "./tools/swarm.js";
+
 const server = new McpServer({
   name: "lithtrix",
-  version: "0.9.0",
+  version: "0.20.1",
 });
 
 registerSearchTool(server);
@@ -50,6 +59,9 @@ registerParseTools(server);
 registerFeedbackTool(server);
 registerBrowseTool(server);
 registerCommonsTool(server);
+registerKeysTools(server);
+registerPassportTools(server);
+registerSwarmTools(server);
 
 const transport = new StdioServerTransport();
 await server.connect(transport);
